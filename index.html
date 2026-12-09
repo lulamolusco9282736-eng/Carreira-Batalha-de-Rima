@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#090b10" />
+<link rel="manifest" href="./manifest.json" />
+<title>Modo Carreira — Batalha de Rima</title>
+<style>
+  :root {
+    --bg: #090b10;
+    --panel: #111622;
+    --panel-2: #171e2e;
+    --border: rgba(255,255,255,0.09);
+    --text: #f3f6fc;
+    --muted: #9aa6bd;
+    --accent: #f59e0b;
+    --accent-2: #38bdf8;
+    --ok: #22c55e;
+    --warn: #eab308;
+    --bad: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #151c2c 0%, var(--bg) 58%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 20px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+  }
+  h1, h2, h3 { letter-spacing: -0.02em; }
+  h1 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
+  h2 { font-size: 1.25rem; margin-bottom: 10px; }
+  h3 { font-size: 1.05rem; margin-bottom: 8px; }
+  p { color: var(--muted); }
+  .grid { display: grid; gap: 14px; }
+  .grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  input, select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-size: 0.95rem;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 15px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    background: var(--accent);
+    color: #090b10;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  button.success { background: var(--ok); color: #06130a; }
+  button.danger { background: var(--bad); color: #fff; }
+  .insp-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+  .insp-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent-2);
+  }
+  .pill.gold { background: rgba(245, 158, 11, 0.16); color: var(--accent); }
+  .pill.ok { background: rgba(34, 197, 94, 0.16); color: var(--ok); }
+  .stat-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); }
+  .stat-val { font-size: 1.2rem; font-weight: 700; margin-top: 2px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .tab-btn { background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); }
+  .tab-btn.active { background: var(--accent); color: #090b10; border-color: transparent; }
+  .log-box {
+    background: #07090e;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    max-height: 260px;
+    overflow-y: auto;
+    font-size: 0.88rem;
+  }
+  .log-item { padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); }
+  .log-item:last-child { border-bottom: none; }
+  .bracket-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .match-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 0.86rem;
+  }
+  .match-card.player-match { border-color: var(--accent); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .hidden { display: none !important; }
+  .toast {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--accent);
+    padding: 12px 16px;
+    border-radius: 12px;
+    z-index: 99;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+    max-width: 360px;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card row">
+    <div>
+      <span class="pill gold">FREESTYLE BRASILEIRO • RPG</span>
+      <h1 style="margin-top:6px;">Modo Carreira — Batalha de Rima</h1>
+      <p>Construa sua trajetória nas rodas, conquiste títulos regionais e nacionais e escreva seu legado no microfone.</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="secondary" id="btn-install-pwa" style="display:none;">Instalar App</button>
+      <button class="secondary" id="btn-reset-career">Nova Carreira</button>
+    </div>
+  </div>
+
+  <!-- TELA DE CRIAÇÃO -->
+  <section id="setup-screen" class="card">
+    <h2>Criar MC</h2>
+    <p style="margin-bottom:14px;">Escolha seu vulgo, idade (14 a 23 anos), estado/cidade natal e sua inspiração inicial.</p>
+
+    <div class="grid grid-3" style="margin-bottom:16px;">
+      <div>
+        <label for="mc-vulgo">Vulgo do MC</label>
+        <input id="mc-vulgo" type="text" placeholder="Ex.: MC Vértice" maxlength="28" />
+      </div>
+      <div>
+        <label for="mc-age">Idade (14 a 23 anos)</label>
+        <input id="mc-age" type="number" min="14" max="23" value="17" />
+      </div>
+      <div>
+        <label for="mc-state">Estado Natal (UF)</label>
+        <select id="mc-state">
+          <option value="SP">SP — São Paulo</option>
+          <option value="RJ">RJ — Rio de Janeiro</option>
+          <option value="BA">BA — Bahia</option>
+          <option value="MG">MG — Minas Gerais</option>
+          <option value="PR">PR — Paraná</option>
+          <option value="RS">RS — Rio Grande do Sul</option>
+          <option value="PE">PE — Pernambuco</option>
+          <option value="CE">CE — Ceará</option>
+          <option value="DF">DF — Distrito Federal</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <label for="mc-city">Cidade Natal</label>
+      <input id="mc-city" type="text" placeholder="Ex.: Diadema / Bauru / Salvador / Belo Horizonte" maxlength="40" />
+    </div>
+
+    <h3>Escolha sua Inspiração</h3>
+    <div id="inspiration-list" class="grid grid-3" style="margin:12px 0 18px;"></div>
+
+    <div class="row">
+      <div id="setup-error" style="color:var(--bad); font-size:0.9rem;"></div>
+      <button id="btn-start-career">Iniciar Carreira</button>
+    </div>
+  </section>
+
+  <!-- TELA PRINCIPAL DE CARREIRA -->
+  <section id="career-screen" class="hidden">
+    <div class="card">
+      <div class="row" style="margin-bottom:12px;">
+        <div>
+          <span class="pill ok" id="hud-location">SP • 2026</span>
+          <h2 id="hud-mc-title" style="margin-top:6px;">MC</h2>
+          <p id="hud-subtitle"></p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="success" id="btn-sim-day">Simular Dia</button>
+          <button class="secondary" id="btn-train">Treino (-200 EXP / -R$ 50)</button>
+          <button class="secondary" id="btn-duo">Fechar Dupla (2.000 EXP • R$ 1.000)</button>
+          <button class="secondary" id="btn-travel">Viajar de Estado</button>
+          <button class="danger" id="btn-retire" disabled>Aposentar</button>
+        </div>
+      </div>
+
+      <div class="grid grid-4">
+        <div class="stat-box"><div class="stat-label">Data / Dia</div><div class="stat-val" id="stat-date">-</div></div>
+        <div class="stat-box"><div class="stat-label">EXP & Pontos Livres</div><div class="stat-val" id="stat-exp">-</div></div>
+        <div class="stat-box"><div class="stat-label">Banca (R$)</div><div class="stat-val" id="stat-money">-</div></div>
+        <div class="stat-box"><div class="stat-label">Seguidores & Títulos</div><div class="stat-val" id="stat-rep">-</div></div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="battle">Batalha & Chave</button>
+      <button class="tab-btn" data-tab="attrs">Atributos (7)</button>
+      <button class="tab-btn" data-tab="circuit">Circuito Nacional & BDA</button>
+      <button class="tab-btn" data-tab="social">WhatsApp & Rede</button>
+      <button class="tab-btn" data-tab="travel-panel">Viagens & Duplas</button>
+    </div>
+
+    <!-- ABA 1: BATALHA E CHAVE -->
+    <div id="tab-battle" class="card">
+      <div class="row" style="margin-bottom:12px;">
+        <div>
+          <h2 id="battle-event-title">Nenhuma batalha ativa hoje</h2>
+          <p id="battle-event-desc">Avance os dias ou aceite uma roda disponível no seu estado atual.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btn-open-opp" class="hidden">Entrar na Batalha</button>
+          <button id="btn-skip-opp" class="secondary hidden">Pular Roda</button>
+          <button id="btn-sim-round" class="success hidden">Simular Confronto</button>
+        </div>
+      </div>
+
+      <div id="duo-tiebreaker-box" class="card hidden" style="background:var(--panel-2); margin-bottom:14px;">
+        <h3>3º Round de Desempate (1v1 Escolhido)</h3>
+        <p style="margin-bottom:10px;">Empate em 1x1 na batalha de dupla! Escolha quem entra da sua dupla para o round decisivo:</p>
+        <div id="duo-tiebreaker-choices" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+      </div>
+
+      <div id="bracket-container" class="bracket-grid" style="margin-bottom:14px;"></div>
+      <h3>Crônica da Batalha & Diário</h3>
+      <div id="battle-log" class="log-box"></div>
+    </div>
+
+    <!-- ABA 2: ATRIBUTOS -->
+    <div id="tab-attrs" class="card hidden">
+      <div class="row" style="margin-bottom:12px;">
+        <div>
+          <h2>Atributos do MC (Teto: 1.000)</h2>
+          <p>Distribua seus pontos livres de evolução nos 7 fundamentos do freestyle.</p>
+        </div>
+        <span class="pill gold" id="free-pts-badge">0 pts livres</span>
+      </div>
+      <div id="attrs-grid" class="grid grid-2"></div>
+    </div>
+
+    <!-- ABA 3: CIRCUITO -->
+    <div id="tab-circuit" class="card hidden">
+      <h2>Cronograma Anual & Conquistas</h2>
+      <p style="margin-bottom:12px;">Julho: Aniversário da Batalha da Aldeia (32 MCs, exige 3 vitórias na Aldeia no ano) • Outubro: Seletiva e Regional CPBMC • Novembro: Estadual • Dezembro: Nacional (32 MCs).</p>
+      <div id="circuit-status" class="grid grid-3" style="margin-bottom:14px;"></div>
+      <h3>Galeria de Títulos</h3>
+      <div id="titles-list" class="log-box"></div>
+    </div>
+
+    <!-- ABA 4: WHATSAPP & REDE -->
+    <div id="tab-social" class="card hidden">
+      <h2>WhatsApp da Cena & Feed</h2>
+      <p style="margin-bottom:12px;">Mensagens de MCs, convites e parabenizações conforme sua evolução.</p>
+      <div id="social-feed" class="log-box"></div>
+    </div>
+
+    <!-- ABA 5: VIAGENS & DUPLAS -->
+    <div id="tab-travel-panel" class="card hidden">
+      <h2>Viagens Interestaduais & Formação de Dupla</h2>
+      <p style="margin-bottom:12px;">Batalhas estaduais só acontecem no próprio estado até você viajar. Fechar dupla exige 2.000 EXP e custa R$ 1.000,00 (70% de chance de aceitar).</p>
+      <div class="grid grid-2">
+        <div class="stat-box">
+          <h3>Viajar para Outro Estado</h3>
+          <p style="margin-bottom:10px;">Requer reputação/EXP consolidada para encarar rodas de fora.</p>
+          <div style="display:flex; gap:8px;">
+            <select id="travel-uf-select">
+              <option value="SP">SP — São Paulo</option>
+              <option value="RJ">RJ — Rio de Janeiro</option>
+              <option value="BA">BA — Bahia</option>
+              <option value="MG">MG — Minas Gerais</option>
+              <option value="PR">PR — Paraná</option>
+              <option value="RS">RS — Rio Grande do Sul</option>
+              <option value="PE">PE — Pernambuco</option>
+              <option value="CE">CE — Ceará</option>
+              <option value="DF">DF — Distrito Federal</option>
+            </select>
+            <button id="btn-confirm-travel">Viajar (R$ 350)</button>
+          </div>
+        </div>
+        <div class="stat-box">
+          <h3>Parceiro Atual de Dupla</h3>
+          <p id="partner-status">Nenhum parceiro fechado no momento.</p>
+          <div id="partner-candidates" style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+  const ATTRS = [
+    { key: "punchline", name: "Punchline" },
+    { key: "diccao", name: "Dicção" },
+    { key: "vocabulario", name: "Vocabulário" },
+    { key: "flow", name: "Flow" },
+    { key: "estudo", name: "Estudo" },
+    { key: "construcao", name: "Construção" },
+    { key: "metrica", name: "Métrica" }
+  ];
+
+  const INSPIRATIONS = [
+    {
+      id: "emicida",
+      name: "Emicida (A Lenda)",
+      desc: "Base alta em todos os 7 atributos, visão poética e presença de palco.",
+      requiresRetired: 2,
+      base: { punchline: 140, diccao: 150, vocabulario: 165, flow: 150, estudo: 155, construcao: 155, metrica: 145 }
+    },
+    {
+      id: "jotape",
+      name: "Jotapê",
+      desc: "Destaque forte em Métrica, Punchline, Dicção e Estudo.",
+      base: { punchline: 55, diccao: 50, vocabulario: 35, flow: 40, estudo: 50, construcao: 40, metrica: 65 }
+    },
+    {
+      id: "brennuz",
+      name: "BRENNUZ",
+      desc: "Foco em Estudo, trocadilhos afiados e Flow envolvente.",
+      base: { punchline: 45, diccao: 40, vocabulario: 45, flow: 55, estudo: 60, construcao: 45, metrica: 35 }
+    },
+    {
+      id: "barreto",
+      name: "Barreto",
+      desc: "Amor e ódio em um só: Flow, leitura de beat, ficção e emoção.",
+      base: { punchline: 45, diccao: 35, vocabulario: 40, flow: 60, estudo: 35, construcao: 55, metrica: 40 }
+    },
+    {
+      id: "self",
+      name: "Se inspire em você mesmo",
+      desc: "Começa do zero absoluto (0 em todos os atributos). Pura garra.",
+      base: { punchline: 0, diccao: 0, vocabulario: 0, flow: 0, estudo: 0, construcao: 0, metrica: 0 }
+    }
+  ];
+
+  const FAMOUS_MCS = [
+    { name: "Krawk", state: "SP" }, { name: "Neo", state: "SP" }, { name: "Levinsk", state: "SP" },
+    { name: "Meno Tody", state: "SP" }, { name: "Jotapê", state: "SP" }, { name: "Brennuz", state: "SP" },
+    { name: "Alves", state: "MG" }, { name: "Douglas Din", state: "MG" }, { name: "FBC", state: "MG" },
+    { name: "Aori", state: "RJ" }, { name: "Big Mike", state: "RJ" }, { name: "Salvador", state: "RJ" },
+    { name: "Kaemy", state: "BA" }, { name: "Bask", state: "BA" }, { name: "Hélio", state: "BA" },
+    { name: "Lopes", state: "PR" }, { name: "Noventa", state: "RS" }, { name: "Kael", state: "PE" },
+    { name: "Tarcísio", state: "CE" }, { name: "Guri", state: "DF" }
+  ];
+
+  const UNDERGROUND_PREFIXES = [
+    "MC Lume", "MC Faísca", "MC Brasa", "MC Prisma", "MC Vácuo", "MC Radar", "MC Nó", "MC Pulso",
+    "MC Relâmpago", "MC Maré", "MC Calibre", "MC Estopim", "MC Beco", "MC Trama", "MC Ponto", "MC Raiz"
+  ];
+  const UNDERGROUND_SUFFIXES = [
+    "da Sul", "da Norte", "do Leste", "do Oeste", "Central", "Real", "Livre", "Urbano",
+    "de Rua", "da Vila", "da Praça", "do Gueto", "da Pista", "da Rima", "da Cena", "do Som"
+  ];
+
+  const MONTHS_PT = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const WEEKDAYS_PT = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+
+  const BATTLES = [
+    { id: "bda", name: "Batalha da Aldeia", state: "SP", famous: true, saturdayOnly: false, minAttr: 50, minExp: 800, minFans: 500, size: 16 },
+    { id: "bdn", name: "Batalha da Norte", state: "SP", famous: true, saturdayOnly: false, minAttr: 50, minExp: 700, minFans: 400, size: 16 },
+    { id: "ana_rosa", name: "Batalha do Ana Rosa", state: "SP", famous: true, saturdayOnly: false, minAttr: 50, minExp: 650, minFans: 350, size: 16 },
+    { id: "leste", name: "Batalha da Leste", state: "SP", famous: true, saturdayOnly: true, minAttr: 65, minExp: 1200, minFans: 900, size: 16 },
+    { id: "coliseu", name: "Batalha do Coliseu", state: "RJ", famous: true, saturdayOnly: false, minAttr: 50, minExp: 700, minFans: 400, size: 16 },
+    { id: "torre", name: "Batalha da Torre", state: "BA", famous: true, saturdayOnly: true, minAttr: 50, minExp: 650, minFans: 350, size: 16 },
+    { id: "ug_1", name: "Roda da Quebrada", state: "SP", famous: false, saturdayOnly: false, minAttr: 0, minExp: 0, minFans: 0, size: 8 },
+    { id: "ug_2", name: "Batalha do Viaduto Local", state: "SP", famous: false, saturdayOnly: false, minAttr: 0, minExp: 0, minFans: 0, size: 8 },
+    { id: "ug_rj", name: "Roda da Lapa Underground", state: "RJ", famous: false, saturdayOnly: false, minAttr: 0, minExp: 0, minFans: 0, size: 8 },
+    { id: "ug_ba", name: "Roda do Pelourinho Rima", state: "BA", famous: false, saturdayOnly: false, minAttr: 0, minExp: 0, minFans: 0, size: 8 },
+    { id: "ug_mg", name: "Batalha da Savassi Rua", state: "MG", famous: false, saturdayOnly: false, minAttr: 0, minExp: 0, minFans: 0, size: 8 },
+    { id: "ug_gen", name: "Roda Livre da Cidade", state: null, famous: false, saturdayOnly: false, minAttr: 0, minExp: 0, minFans: 0, size: 8 }
+  ];
+
+  let deferredPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = document.getElementById("btn-install-pwa");
+    if (btn) btn.style.display = "inline-flex";
+  });
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.add("hidden"), 3200);
+  }
+
+  function defaultState() {
+    return {
+      started: false,
+      vulgo: "",
+      age: 17,
+      homeState: "SP",
+      homeCity: "",
+      currentState: "SP",
+      inspirationId: "jotape",
+      retiredCareersCount: 0,
+      year: 2026,
+      month: 0,
+      day: 1,
+      weekday: 4, // Quinta-feira inicial
+      xp: 0,
+      freePoints: 10,
+      money: 250,
+      fans: 25,
+      attrs: { punchline: 0, diccao: 0, vocabulario: 0, flow: 0, estudo: 0, construcao: 0, metrica: 0 },
+      partner: null,
+      titles: [],
+      wonBigFour: false,
+      aldeiaWinsThisYear: 0,
+      qualifiedNationalYear: null,
+      failedSeletivaYear: null,
+      failedRegionalYear: null,
+      usedMcs: [],
+      pendingOpportunity: null,
+      activeTournament: null,
+      duoTiebreak: null,
+      logs: [],
+      social: []
+    };
+  }
+
+  let state = loadGame();
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem("batalha_rima_career_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, attrs: { ...defaultState().attrs, ...(parsed.attrs || {}) } };
+      }
+    } catch (_) {}
+    return defaultState();
+  }
+
+  function saveGame() {
+    try {
+      localStorage.setItem("batalha_rima_career_v1", JSON.stringify(state));
+    } catch (_) {}
+  }
+
+  function addLog(text) {
+    state.logs.unshift(`[${state.day}/${MONTHS_PT[state.month]}/${state.year}] ${text}`);
+    if (state.logs.length > 80) state.logs.length = 80;
+  }
+
+  function addSocial(sender, text) {
+    state.social.unshift({ sender, text, date: `${state.day}/${MONTHS_PT[state.month]}/${state.year}` });
+    if (state.social.length > 50) state.social.length = 50;
+  }
+
+  function maxAttrVal() {
+    return Math.max(...ATTRS.map(a => state.attrs[a.key] || 0));
+  }
+
+  function canUnlockFamousBattles() {
+    return maxAttrVal() >= 50 && state.xp >= 600 && state.fans >= 300;
+  }
+
+  function pickUniqueMcName(preferFamous = false) {
+    const pool = preferFamous
+      ? FAMOUS_MCS.map(m => m.name)
+      : (() => {
+          const list = [];
+          for (let i = 0; i < 40; i++) {
+            const p = UNDERGROUND_PREFIXES[Math.floor(Math.random() * UNDERGROUND_PREFIXES.length)];
+            const s = UNDERGROUND_SUFFIXES[Math.floor(Math.random() * UNDERGROUND_SUFFIXES.length)];
+            const candidate = `${p} ${s} #${Math.floor(Math.random() * 90 + 10)}`;
+            if (!state.usedMcs.includes(candidate)) list.push(candidate);
+          }
+          return list.length ? list : ["MC Improviso"];
+        })();
+
+    const available = pool.filter(n => !state.usedMcs.includes(n));
+    const chosenPool = available.length ? available : pool;
+    const chosen = chosenPool[Math.floor(Math.random() * chosenPool.length)];
+    state.usedMcs.push(chosen);
+    if (state.usedMcs.length > 160) state.usedMcs.splice(0, state.usedMcs.length - 160);
+    return chosen;
+  }
+
+  function isBattleAllowedToday(battle) {
+    if (state.weekday === 0) return false; // Domingo sem batalha
+    if (battle.saturdayOnly && state.weekday !== 6) return false;
+    const battleState = battle.state || state.currentState;
+    if (battleState !== state.currentState) return false;
+    if (battle.famous) {
+      if (!canUnlockFamousBattles()) return false;
+      if (maxAttrVal() < (battle.minAttr || 50)) return false;
+      if (state.xp < (battle.minExp || 600)) return false;
+      if (state.fans < (battle.minFans || 300)) return false;
+    }
+    return true;
+  }
+
+  function generateDayOpportunity() {
+    if (state.weekday === 0 || state.activeTournament || state.pendingOpportunity) return;
+
+    // Eventos especiais do calendário (Julho BDA 32 MCs, Outubro Seletiva/Regional, Novembro Estadual, Dezembro Nacional)
+    if (state.month === 6 && state.day === 15 && state.aldeiaWinsThisYear >= 3) {
+      state.pendingOpportunity = {
+        id: "aniversario_bda",
+        name: `Aniversário da Batalha da Aldeia (${state.year})`,
+        state: "SP",
+        famous: true,
+        isDuo: Boolean(state.partner),
+        size: 32,
+        specialTag: "ANIVERSÁRIO BDA (32 MCs)"
+      };
+      addLog("Convite especial: você somou 3 vitórias na Aldeia neste ano e foi confirmado no Aniversário da Batalha da Aldeia!");
+      return;
+    }
+
+    if (state.month === 9 && state.day === 10 && state.failedSeletivaYear !== state.year) {
+      state.pendingOpportunity = {
+        id: `seletiva_${state.currentState}`,
+        name: `Seletiva CPBMC — ${state.currentState}`,
+        state: state.currentState,
+        famous: true,
+        isDuo: false,
+        size: 16,
+        specialTag: "SELETIVA CPBMC"
+      };
+      return;
+    }
+
+    if (state.month === 9 && state.day === 24 && state.failedRegionalYear !== state.year) {
+      state.pendingOpportunity = {
+        id: `regional_${state.currentState}`,
+        name: `Regional CPBMC — ${state.currentState}`,
+        state: state.currentState,
+        famous: true,
+        isDuo: false,
+        size: 16,
+        specialTag: "REGIONAL CPBMC"
+      };
+      return;
+    }
+
+    if (state.month === 10 && state.day === 14) {
+      state.pendingOpportunity = {
+        id: `estadual_${state.currentState}`,
+        name: `Estadual de Rima — ${state.currentState}`,
+        state: state.currentState,
+        famous: true,
+        isDuo: false,
+        size: 16,
+        specialTag: "ESTADUAL"
+      };
+      return;
+    }
+
+    if (state.month === 11 && state.day === 12 && state.qualifiedNationalYear === state.year) {
+      state.pendingOpportunity = {
+        id: `nacional_${state.year}`,
+        name: `Duelo de MCs Nacional — ${state.year}`,
+        state: state.currentState,
+        famous: true,
+        isDuo: false,
+        size: 32,
+        specialTag: "NACIONAL (32 MCs)"
+      };
+      return;
+    }
+
+    const candidates = BATTLES.filter(isBattleAllowedToday);
+    if (!candidates.length) return;
+    if (Math.random() < 0.65) {
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      state.pendingOpportunity = {
+        id: picked.id,
+        name: picked.name,
+        state: state.currentState,
+        famous: picked.famous,
+        isDuo: Boolean(state.partner && picked.famous && Math.random() < 0.4),
+        size: picked.size || 8,
+        specialTag: picked.famous ? "BATALHA CONHECIDA" : "UNDERGROUND"
+      };
+      addLog(`Roda disponível hoje em ${state.currentState}: ${picked.name}.`);
+    }
+  }
+
+  function advanceDay() {
+    state.day += 1;
+    state.weekday = (state.weekday + 1) % 7;
+    const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+    if (state.day > daysInMonth) {
+      state.day = 1;
+      state.month += 1;
+      if (state.month > 11) {
+        state.month = 0;
+        state.year += 1;
+        state.aldeiaWinsThisYear = 0;
+        addLog(`Virada de ano para ${state.year}! Novo ciclo de competições iniciado.`);
+      }
+    }
+    state.xp += 15;
+    if (state.xp >= 200 && state.freePoints === 0 && Math.random() < 0.35) {
+      state.freePoints += 1;
+    }
+    generateDayOpportunity();
+    saveGame();
+  }
+
+  function buildBracket(eventObj) {
+    const size = eventObj.size || 8;
+    const isDuo = Boolean(eventObj.isDuo && state.partner);
+    const playerLabel = isDuo ? `${state.vulgo} & ${state.partner}` : state.vulgo;
+
+    const makeEntrant = (isPlayer) => {
+      if (isPlayer) {
+        return { name: playerLabel, isPlayer: true, power: calcPlayerPower() };
+      }
+      if (isDuo) {
+        const mcA = pickUniqueMcName(eventObj.famous);
+        const mcB = pickUniqueMcName(eventObj.famous);
+        return {
+          name: `${mcA} & ${mcB}`,
+          members: [mcA, mcB],
+          isPlayer: false,
+          power: calcOpponentPower(eventObj.famous)
+        };
+      }
+      return {
+        name: pickUniqueMcName(eventObj.famous),
+        isPlayer: false,
+        power: calcOpponentPower(eventObj.famous)
+      };
+    };
+
+    const entrants = [makeEntrant(true)];
+    while (entrants.length < size) entrants.push(makeEntrant(false));
+
+    const matches = [];
+    for (let i = 0; i < size / 2; i++) {
+      matches.push({ a: entrants[i * 2], b: entrants[i * 2 + 1], winner: null });
+    }
+
+    return {
+      event: eventObj,
+      size,
+      isDuo,
+      roundIndex: 0,
+      matches
+    };
+  }
+
+  function calcPlayerPower() {
+    const sumAttrs = ATTRS.reduce((acc, a) => acc + (state.attrs[a.key] || 0), 0);
+    return Math.round(sumAttrs * 0.65 + state.xp * 0.08 + state.fans * 0.03 + 35);
+  }
+
+  function calcOpponentPower(famous) {
+    if (!famous) return Math.round(25 + Math.random() * 90 + state.xp * 0.04);
+    return Math.round(180 + Math.random() * 260 + state.xp * 0.08);
+  }
+
+  function simulateRound() {
+    const t = state.activeTournament;
+    if (!t) return;
+    const playerMatch = t.matches.find(m => m.a.isPlayer || m.b.isPlayer);
+    if (!playerMatch) return;
+
+    const opp = playerMatch.a.isPlayer ? playerMatch.b : playerMatch.a;
+    const pPow = calcPlayerPower();
+    const oPow = opp.power;
+
+    const chance = Math.max(0.18, Math.min(0.85, 0.5 + (pPow - oPow) / 420));
+    const roll = Math.random();
+
+    // Chance equilibrada de Rima Fatality ao vencer com vantagem
+    const fatalityChance = Math.max(0.08, Math.min(0.38, 0.14 + (pPow - oPow) / 500));
+    if (roll < chance && Math.random() < fatalityChance) {
+      playerMatch.winner = playerMatch.a.isPlayer ? playerMatch.a : playerMatch.b;
+      state.freePoints += 4;
+      state.xp += 180;
+      state.fans += t.event.famous ? 140 : 45;
+      state.money += t.event.famous ? 350 : 90;
+      addLog(`RIMA FATALITY contra ${opp.name}! Nocaute na roda (+4 pts de atributo, +180 EXP).`);
+      showToast("RIMA FATALITY! +4 pontos de atributo!");
+    } else if (roll < chance) {
+      playerMatch.winner = playerMatch.a.isPlayer ? playerMatch.a : playerMatch.b;
+      state.xp += 95;
+      state.fans += t.event.famous ? 75 : 25;
+      state.money += t.event.famous ? 200 : 60;
+      addLog(`Vitória limpa contra ${opp.name}! Avançou na chave.`);
+    } else {
+      const weakestAttr = [...ATTRS].sort((a, b) => (state.attrs[a.key] || 0) - (state.attrs[b.key] || 0))[0];
+      playerMatch.winner = opp;
+      state.xp += 35;
+      addLog(`Derrota contra ${opp.name}. Diagnóstico: faltou refinar ${weakestAttr.name} no confronto.`);
+
+      if (t.event.id && t.event.id.startsWith("seletiva_")) {
+        state.failedSeletivaYear = state.year;
+      }
+      if (t.event.id && t.event.id.startsWith("regional_")) {
+        state.failedRegionalYear = state.year;
+      }
+      state.activeTournament = null;
+      saveGame();
+      renderAll();
+      return;
+    }
+
+    // Simula demais confrontos da rodada
+    for (const m of t.matches) {
+      if (!m.winner) {
+        m.winner = Math.random() < 0.5 ? m.a : m.b;
+      }
+    }
+
+    const winners = t.matches.map(m => m.winner);
+    if (winners.length === 1) {
+      const champ = winners[0];
+      if (champ.isPlayer) {
+        handleTournamentWin(t.event);
+      }
+      state.activeTournament = null;
+    } else {
+      const nextMatches = [];
+      for (let i = 0; i < winners.length; i += 2) {
+        nextMatches.push({ a: winners[i], b: winners[i + 1], winner: null });
+      }
+      t.matches = nextMatches;
+      t.roundIndex += 1;
+    }
+    saveGame();
+    renderAll();
+  }
+
+  function handleTournamentWin(ev) {
+    state.titles.push(`${ev.name} (${ev.state}) — ${state.year}`);
+    state.money += ev.famous ? 600 : 160;
+    state.fans += ev.famous ? 260 : 80;
+    state.xp += ev.famous ? 260 : 110;
+
+    if (["bda", "bdn", "ana_rosa", "coliseu", "leste", "torre"].includes(ev.id)) {
+      state.wonBigFour = true;
+    }
+    if (ev.id === "bda") {
+      state.aldeiaWinsThisYear += 1;
+    }
+    if (ev.id && ev.id.startsWith("estadual_")) {
+      state.qualifiedNationalYear = state.year;
+      addLog(`PARABÉNS! VOCÊ ESTÁ CLASSIFICADO AO NACIONAL DE ${state.year}!`);
+      showToast(`PARABÉNS! CLASSIFICADO AO NACIONAL DE ${state.year}!`);
+    } else {
+      addLog(`Campeão de ${ev.name}! Título adicionado à galeria.`);
+      showToast(`Campeão: ${ev.name}!`);
+    }
+
+    const congratulator = FAMOUS_MCS[Math.floor(Math.random() * FAMOUS_MCS.length)].name;
+    addSocial(congratulator, `Parabéns pelo título em ${ev.name}, ${state.vulgo}! A cena tá vendo sua evolução.`);
+  }
+
+  function renderSetup() {
+    const box = document.getElementById("inspiration-list");
+    box.innerHTML = "";
+    INSPIRATIONS.forEach(insp => {
+      const locked = insp.requiresRetired && state.retiredCareersCount < insp.requiresRetired;
+      const div = document.createElement("div");
+      div.className = `insp-card ${state.inspirationId === insp.id ? "active" : ""}`;
+      div.innerHTML = `
+        <div class="row" style="margin-bottom:6px;">
+          <strong>${insp.name}</strong>
+          ${locked ? `<span class="pill">Requer ${insp.requiresRetired} carreiras</span>` : `<span class="pill gold">Disponível</span>`}
+        </div>
+        <p style="font-size:0.86rem;">${insp.desc}</p>
+      `;
+      div.addEventListener("click", () => {
+        if (locked) {
+          showToast(`Conclua ${insp.requiresRetired} carreiras aposentadas para liberar essa inspiração.`);
+          return;
+        }
+        state.inspirationId = insp.id;
+        renderSetup();
+      });
+      box.appendChild(div);
+    });
+  }
+
+  function renderAll() {
+    const setupEl = document.getElementById("setup-screen");
+    const careerEl = document.getElementById("career-screen");
+
+    if (!state.started) {
+      setupEl.classList.remove("hidden");
+      careerEl.classList.add("hidden");
+      renderSetup();
+      return;
+    }
+
+    setupEl.classList.add("hidden");
+    careerEl.classList.remove("hidden");
+
+    document.getElementById("hud-location").textContent = `${state.currentState} • ${WEEKDAYS_PT[state.weekday]}`;
+    document.getElementById("hud-mc-title").textContent = `${state.vulgo} (${state.age} anos)`;
+    document.getElementById("hud-subtitle").textContent = `Origem: ${state.homeCity || "Cidade Natal"}/${state.homeState} • Local atual: ${state.currentState}`;
+
+    document.getElementById("stat-date").textContent = `${state.day}/${MONTHS_PT[state.month]}/${state.year}`;
+    document.getElementById("stat-exp").textContent = `${state.xp} EXP • ${state.freePoints} pts`;
+    document.getElementById("stat-money").textContent = `R$ ${state.money.toFixed(2).replace(".", ",")}`;
+    document.getElementById("stat-rep").textContent = `${state.fans} fãs • ${state.titles.length} títulos`;
+
+    document.getElementById("btn-train").disabled = !(state.xp >= 200 && state.money >= 50);
+    document.getElementById("btn-duo").disabled = !(state.xp >= 2000 && state.money >= 1000);
+    document.getElementById("btn-retire").disabled = !state.wonBigFour;
+
+    // Batalha / Chave
+    const openBtn = document.getElementById("btn-open-opp");
+    const skipBtn = document.getElementById("btn-skip-opp");
+    const simRoundBtn = document.getElementById("btn-sim-round");
+    const bracketEl = document.getElementById("bracket-container");
+    bracketEl.innerHTML = "";
+
+    if (state.activeTournament) {
+      const t = state.activeTournament;
+      document.getElementById("battle-event-title").textContent = `${t.event.name} (${t.size} MCs${t.isDuo ? " — DUPLA" : ""})`;
+      document.getElementById("battle-event-desc").textContent = `Estado: ${t.event.state} • Confrontos ativos na chave.`;
+      openBtn.classList.add("hidden");
+      skipBtn.classList.add("hidden");
+      simRoundBtn.classList.remove("hidden");
+
+      t.matches.forEach((m, idx) => {
+        const hasPlayer = m.a.isPlayer || m.b.isPlayer;
+        const card = document.createElement("div");
+        card.className = `match-card ${hasPlayer ? "player-match" : ""}`;
+        card.innerHTML = `
+          <div><strong>Jogo ${idx + 1}</strong></div>
+          <div>${m.a.name}</div>
+          <div style="color:var(--muted); font-size:0.78rem;">vs</div>
+          <div>${m.b.name}</div>
+          ${m.winner ? `<div style="margin-top:6px; color:var(--ok);">Vencedor: ${m.winner.name}</div>` : ""}
+        `;
+        bracketEl.appendChild(card);
+      });
+    } else if (state.pendingOpportunity) {
+      const opp = state.pendingOpportunity;
+      document.getElementById("battle-event-title").textContent = `${opp.name} [${opp.specialTag}]`;
+      document.getElementById("battle-event-desc").textContent = `Chave de ${opp.size} MCs em ${opp.state}${opp.isDuo ? " no formato DUPLA" : ""}.`;
+      openBtn.classList.remove("hidden");
+      skipBtn.classList.remove("hidden");
+      simRoundBtn.classList.add("hidden");
+    } else {
+      document.getElementById("battle-event-title").textContent = "Nenhuma batalha ativa hoje";
+      document.getElementById("battle-event-desc").textContent = "Clique em Simular Dia para avançar o calendário e buscar novas rodas.";
+      openBtn.classList.add("hidden");
+      skipBtn.classList.add("hidden");
+      simRoundBtn.classList.add("hidden");
+    }
+
+    // Atributos
+    document.getElementById("free-pts-badge").textContent = `${state.freePoints} pts livres`;
+    const attrsGrid = document.getElementById("attrs-grid");
+    attrsGrid.innerHTML = "";
+    ATTRS.forEach(a => {
+      const val = state.attrs[a.key] || 0;
+      const row = document.createElement("div");
+      row.className = "stat-box row";
+      row.innerHTML = `
+        <div>
+          <strong>${a.name}</strong>
+          <div style="font-size:0.85rem; color:var(--muted);">${val} / 1.000</div>
+        </div>
+        <button ${state.freePoints <= 0 || val >= 1000 ? "disabled" : ""}>+1 Pt</button>
+      `;
+      row.querySelector("button").addEventListener("click", () => {
+        if (state.freePoints > 0 && val < 1000) {
+          state.attrs[a.key] = val + 1;
+          state.freePoints -= 1;
+          saveGame();
+          renderAll();
+        }
+      });
+      attrsGrid.appendChild(row);
+    });
+
+    // Circuito
+    document.getElementById("circuit-status").innerHTML = `
+      <div class="stat-box"><div class="stat-label">Aldeia no Ano (${state.year})</div><div class="stat-val">${state.aldeiaWinsThisYear} / 3 vitórias</div></div>
+      <div class="stat-box"><div class="stat-label">Classificação Nacional</div><div class="stat-val">${state.qualifiedNationalYear === state.year ? `Classificado (${state.year})` : "Pendente"}</div></div>
+      <div class="stat-box"><div class="stat-label">Aposentadoria</div><div class="stat-val">${state.wonBigFour ? "Desbloqueada" : "Requer vitória grande"}</div></div>
+    `;
+
+    const titlesBox = document.getElementById("titles-list");
+    titlesBox.innerHTML = state.titles.length
+      ? state.titles.map(t => `<div class="log-item">${t}</div>`).join("")
+      : `<div class="log-item">Nenhum título conquistado ainda.</div>`;
+
+    // Social & Logs
+    document.getElementById("battle-log").innerHTML = state.logs.length
+      ? state.logs.map(l => `<div class="log-item">${l}</div>`).join("")
+      : `<div class="log-item">Nenhuma ocorrência registrada ainda.</div>`;
+
+    document.getElementById("social-feed").innerHTML = state.social.length
+      ? state.social.map(s => `<div class="log-item"><strong>${s.sender}</strong> (${s.date}): ${s.text}</div>`).join("")
+      : `<div class="log-item">Nenhuma mensagem no WhatsApp ainda.</div>`;
+
+    // Parceiro de dupla
+    const partnerStatus = document.getElementById("partner-status");
+    const candBox = document.getElementById("partner-candidates");
+    candBox.innerHTML = "";
+    partnerStatus.textContent = state.partner
+      ? `Dupla fechada com ${state.partner}.`
+      : "Nenhum parceiro fechado. Requer 2.000 EXP e R$ 1.000,00 (70% de chance de aceitar).";
+
+    if (state.xp >= 2000) {
+      FAMOUS_MCS.slice(0, 8).forEach(mc => {
+        const b = document.createElement("button");
+        b.className = "secondary";
+        b.textContent = `Chamar ${mc.name}`;
+        b.addEventListener("click", () => {
+          if (state.money < 1000) {
+            showToast("Você precisa de R$ 1.000,00 para fechar dupla.");
+            return;
+          }
+          state.money -= 1000;
+          if (Math.random() < 0.7) {
+            state.partner = mc.name;
+            addLog(`${mc.name} aceitou fechar dupla com você!`);
+            addSocial(mc.name, `Fechado, ${state.vulgo}! Bora amassar nas próximas rodas.`);
+            showToast(`${mc.name} fechou dupla com você!`);
+          } else {
+            addLog(`${mc.name} recusou o convite de dupla desta vez.`);
+            showToast(`${mc.name} recusou o convite (30%).`);
+          }
+          saveGame();
+          renderAll();
+        });
+        candBox.appendChild(b);
+      });
+    }
+  }
+
+  document.getElementById("btn-start-career").addEventListener("click", () => {
+    const vulgo = document.getElementById("mc-vulgo").value.trim();
+    const age = Number(document.getElementById("mc-age").value);
+    const homeState = document.getElementById("mc-state").value;
+    const homeCity = document.getElementById("mc-city").value.trim();
+    const errEl = document.getElementById("setup-error");
+
+    if (!vulgo) {
+      errEl.textContent = "Informe o vulgo do seu MC.";
+      return;
+    }
+    if (!Number.isInteger(age) || age < 14 || age > 23) {
+      errEl.textContent = "A idade deve estar entre 14 e 23 anos.";
+      return;
+    }
+
+    const insp = INSPIRATIONS.find(i => i.id === state.inspirationId) || INSPIRATIONS[4];
+    state = {
+      ...defaultState(),
+      started: true,
+      vulgo,
+      age,
+      homeState,
+      homeCity: homeCity || `Capital/${homeState}`,
+      currentState: homeState,
+      inspirationId: insp.id,
+      retiredCareersCount: state.retiredCareersCount,
+      attrs: { ...insp.base }
+    };
+    addLog(`Carreira iniciada em ${state.currentState} com a inspiração ${insp.name}.`);
+    addSocial("Cena Local", `Salve ${vulgo}! Chegou na pista em ${state.currentState}.`);
+    saveGame();
+    renderAll();
+  });
+
+  document.getElementById("btn-sim-day").addEventListener("click", () => {
+    if (!state.started) return;
+    advanceDay();
+    renderAll();
+  });
+
+  document.getElementById("btn-train").addEventListener("click", () => {
+    if (state.xp < 200 || state.money < 50) return;
+    state.xp -= 200;
+    state.money -= 50;
+    state.freePoints += 3;
+    addLog("Sessão de treino concluída (-200 EXP, -R$ 50,00, +3 pontos de atributo).");
+    showToast("+3 pontos de atributo conquistados no treino!");
+    saveGame();
+    renderAll();
+  });
+
+  document.getElementById("btn-open-opp").addEventListener("click", () => {
+    if (!state.pendingOpportunity) return;
+    state.activeTournament = buildBracket(state.pendingOpportunity);
+    state.pendingOpportunity = null;
+    saveGame();
+    renderAll();
+  });
+
+  document.getElementById("btn-skip-opp").addEventListener("click", () => {
+    state.pendingOpportunity = null;
+    addLog("Você optou por pular a roda do dia.");
+    saveGame();
+    renderAll();
+  });
+
+  document.getElementById("btn-sim-round").addEventListener("click", () => {
+    simulateRound();
+  });
+
+  document.getElementById("btn-confirm-travel").addEventListener("click", () => {
+    const dest = document.getElementById("travel-uf-select").value;
+    if (dest === state.currentState) {
+      showToast("Você já está nesse estado.");
+      return;
+    }
+    if (!canUnlockFamousBattles()) {
+      showToast("Evolua ao menos um atributo para 50+, 600 EXP e 300 fãs antes de viajar.");
+      return;
+    }
+    if (state.money < 350) {
+      showToast("Saldo insuficiente (R$ 350,00 necessários).");
+      return;
+    }
+    state.money -= 350;
+    state.currentState = dest;
+    state.pendingOpportunity = null;
+    addLog(`Viajou para ${dest} para rimar nas rodas locais.`);
+    showToast(`Bem-vindo a ${dest}!`);
+    saveGame();
+    renderAll();
+  });
+
+  document.getElementById("btn-duo").addEventListener("click", () => {
+    document.querySelector('[data-tab="travel-panel"]').click();
+  });
+
+  document.getElementById("btn-travel").addEventListener("click", () => {
+    document.querySelector('[data-tab="travel-panel"]').click();
+  });
+
+  document.getElementById("btn-retire").addEventListener("click", () => {
+    if (!state.wonBigFour) return;
+    state.retiredCareersCount += 1;
+    addLog(`Carreira aposentada como lenda com ${state.titles.length} título(s)!`);
+    showToast("Carreira encerrada no Hall da Fama!");
+    state = { ...defaultState(), retiredCareersCount: state.retiredCareersCount };
+    saveGame();
+    renderAll();
+  });
+
+  document.getElementById("btn-reset-career").addEventListener("click", () => {
+    const retired = state.retiredCareersCount;
+    state = { ...defaultState(), retiredCareersCount: retired };
+    saveGame();
+    renderAll();
+  });
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const tab = btn.dataset.tab;
+      ["battle", "attrs", "circuit", "social", "travel-panel"].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== tab);
+      });
+    });
+  });
+
+  document.getElementById("btn-install-pwa").addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    document.getElementById("btn-install-pwa").style.display = "none";
+  });
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+  }
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
